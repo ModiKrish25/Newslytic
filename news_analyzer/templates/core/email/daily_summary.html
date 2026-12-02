@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Your Daily News Summary</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tr>
+            <td align="center">
+                <table width="600" border="0" cellspacing="0" cellpadding="20" style="background-color: #ffffff; border-radius: 8px;">
+                    <tr>
+                        <td align="center" style="border-bottom: 1px solid #eeeeee;">
+                            <h1 style="color: #005A9C;">Your AI News Briefing</h1>
+                            <p style="color: #555555;">Top stories for {{ date|date:"F d, Y" }}</p>
+                        </td>
+                    </tr>
+                    {% for article in articles %}
+                    <tr>
+                        <td style="padding: 20px; border-bottom: 1px solid #eeeeee;">
+                            <h2 style="margin-top: 0; color: #333333;">{{ article.headline }}</h2>
+                            <p style="font-size: 0.9em; color: #777777; margin-bottom: 15px;">
+                                <strong>Source:</strong> {{ article.source }} | 
+                                <strong>Category:</strong> {{ article.category.name|default:"N/A" }} | 
+                                <strong>Sentiment:</strong> {{ article.sentiment|default:"N/A" }}
+                            </p>
+                            <p style="line-height: 1.6; color: #555555;">{{ article.summary }}</p>
+                            <a href="{{ article.url }}" style="background-color: #007BFF; color: #ffffff; padding: 10px 15px; text-decoration: none; border-radius: 5px; display: inline-block;">Read Full Article</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td align="center" style="padding: 20px; font-size: 0.8em; color: #999999;">
+                            <p>This is an automated daily summary. You are receiving this because you are a user of the AI News Analyzer.</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

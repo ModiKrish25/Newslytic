@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - Newslytic{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 mb-1">
+                    <i class="fas fa-tags text-success me-2"></i>Categories
+                </h1>
+                <p class="text-muted mb-0">Browse news categories and topics</p>
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'core:category_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Create Category
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="row">
+    {% if categories %}
+        {% for category in categories %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 80px; height: 80px; background-color: {{ category.color }}; color: white;">
+                            <i class="{{ category.icon|default:'fas fa-tag' }} fa-2x"></i>
+                        </div>
+                    </div>
+                    
+                    <h5 class="card-title">{{ category.name }}</h5>
+                    
+                    {% if category.description %}
+                    <p class="card-text text-muted">
+                        {{ category.description|truncatechars:100 }}
+                    </p>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-newspaper me-1"></i>
+                            {{ category.article_set.count }} articles
+                        </small>
+                        <a href="{% url 'core:category_detail' category.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h4>No categories found</h4>
+                <p class="mb-0">Categories will appear here once they are created.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

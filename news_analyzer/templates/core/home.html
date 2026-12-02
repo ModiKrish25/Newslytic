@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Newslytic{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-4 fw-bold text-primary mb-4">
+            <i class="fas fa-newspaper me-3"></i>Welcome to Newslytic
+        </h1>
+        <p class="lead mb-4">
+            AI-powered news analysis and sentiment tracking platform. 
+            Discover insights from the latest news articles with advanced analytics.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'core:article_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-newspaper me-2"></i>Browse Articles
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'core:register' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-user-plus me-2"></i>Get Started
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Featured Articles Section -->
+{% if featured_articles %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="h3 mb-4">
+            <i class="fas fa-star text-warning me-2"></i>Featured Articles
+        </h2>
+        <div class="row">
+            {% for article in featured_articles %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-primary">{{ article.get_source_display }}</span>
+                            {% if article.sentiment %}
+                            <span class="badge {% if article.sentiment == 'POSITIVE' %}bg-success{% elif article.sentiment == 'NEGATIVE' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                {{ article.sentiment }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <h5 class="card-title">
+                            <a href="{% url 'core:article_detail' article.pk %}" class="text-decoration-none">
+                                {{ article.headline|truncatechars:80 }}
+                            </a>
+                        </h5>
+                        <p class="card-text text-muted small">
+                            {{ article.content|truncatechars:120 }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ article.publication_date|date:"M d, Y" }}
+                            </small>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>{{ article.views }}
+                                </button>
+                                <button class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-thumbs-up me-1"></i>{{ article.like_count }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Categories Section -->
+{% if categories %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="h3 mb-4">
+            <i class="fas fa-tags text-info me-2"></i>Browse by Category
+        </h2>
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-md-4 col-lg-3 mb-3">
+                <a href="{% url 'core:category_detail' category.pk %}" class="text-decoration-none">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <i class="{{ category.icon|default:'fas fa-newspaper' }} fa-3x" style="color: {{ category.color }};"></i>
+                            </div>
+                            <h6 class="card-title">{{ category.name }}</h6>
+                            {% if category.description %}
+                            <p class="card-text small text-muted">{{ category.description|truncatechars:60 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Latest Articles Section -->
+{% if latest_articles %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0">
+                <i class="fas fa-clock text-secondary me-2"></i>Latest Articles
+            </h2>
+            <a href="{% url 'core:article_list' %}" class="btn btn-outline-primary btn-sm">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row">
+            {% for article in latest_articles %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-secondary">{{ article.get_source_display }}</span>
+                            {% if article.category %}
+                            <span class="badge" style="background-color: {{ article.category.color }};">
+                                {{ article.category.name }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <h6 class="card-title">
+                            <a href="{% url 'core:article_detail' article.pk %}" class="text-decoration-none">
+                                {{ article.headline|truncatechars:70 }}
+                            </a>
+                        </h6>
+                        <p class="card-text text-muted small">
+                            {{ article.content|truncatechars:100 }}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ article.publication_date|date:"M d, Y" }}
+                            </small>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>{{ article.views }}
+                                </button>
+                                <button class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-thumbs-up me-1"></i>{{ article.like_count }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Call to Action Section -->
+{% if not user.is_authenticated %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <div class="card bg-primary text-white">
+            <div class="card-body py-5">
+                <h3 class="mb-3">
+                    <i class="fas fa-chart-line me-2"></i>Join Newslytic Today
+                </h3>
+                <p class="lead mb-4">
+                    Create an account to access advanced analytics, save your favorite articles, 
+                    and get personalized news insights.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'core:register' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Sign Up Free
+                    </a>
+                    <a href="{% url 'core:login' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %} 

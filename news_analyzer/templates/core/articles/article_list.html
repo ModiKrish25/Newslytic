@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Articles - Newslytic{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 mb-1">
+                    <i class="fas fa-newspaper text-primary me-2"></i>Articles
+                </h1>
+                <p class="text-muted mb-0">Browse and search through our collection of news articles</p>
+            </div>
+            {% if user.is_authenticated %}
+            <a href="{% url 'core:article_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Create Article
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Form -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        {{ search_form.query }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ search_form.category }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ search_form.source }}
+                    </div>
+                    <div class="col-md-2">
+                        {{ search_form.sentiment }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Articles Grid -->
+<div class="row">
+    {% if articles %}
+        {% for article in articles %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-primary">{{ article.get_source_display }}</span>
+                        {% if article.sentiment %}
+                        <span class="badge {% if article.sentiment == 'POSITIVE' %}bg-success{% elif article.sentiment == 'NEGATIVE' %}bg-danger{% else %}bg-secondary{% endif %}">
+                            {{ article.sentiment }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <h5 class="card-title">
+                        <a href="{% url 'core:article_detail' article.pk %}" class="text-decoration-none">
+                            {{ article.headline|truncatechars:80 }}
+                        </a>
+                    </h5>
+                    
+                    {% if article.category %}
+                    <p class="mb-2">
+                        <span class="badge" style="background-color: {{ article.category.color }};">
+                            <i class="{{ article.category.icon|default:'fas fa-tag' }} me-1"></i>
+                            {{ article.category.name }}
+                        </span>
+                    </p>
+                    {% endif %}
+                    
+                    <p class="card-text text-muted small">
+                        {{ article.content|truncatechars:120 }}
+                    </p>
+                    
+                    {% if article.summary %}
+                    <p class="card-text small">
+                        <strong>Summary:</strong> {{ article.summary|truncatechars:100 }}
+                    </p>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ article.publication_date|date:"M d, Y" }}
+                        </small>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>{{ article.views }}
+                            </button>
+                            <button class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-thumbs-up me-1"></i>{{ article.like_count }}
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm">
+                                <i class="fas fa-bookmark me-1"></i>{{ article.bookmark_count }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h4>No articles found</h4>
+                <p class="mb-0">Try adjusting your search criteria or browse all articles.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Pagination -->
+{% if articles.has_other_pages %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="Article pagination">
+            <ul class="pagination justify-content-center">
+                {% if articles.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ articles.previous_page_number }}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for num in articles.paginator.page_range %}
+                    {% if articles.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > articles.number|add:'-3' and num < articles.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if articles.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ articles.next_page_number }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+{% endif %}
+{% endblock %} 

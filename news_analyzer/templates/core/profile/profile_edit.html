@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile - Newslytic{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-edit me-2"></i>Edit Profile
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <!-- User Information -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-user me-2"></i>User Information
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.first_name.id_for_label }}" class="form-label">
+                                    <i class="fas fa-user me-2"></i>First Name
+                                </label>
+                                {{ user_form.first_name }}
+                                {% if user_form.first_name.errors %}
+                                <div class="text-danger small">{{ user_form.first_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.last_name.id_for_label }}" class="form-label">
+                                    <i class="fas fa-user me-2"></i>Last Name
+                                </label>
+                                {{ user_form.last_name }}
+                                {% if user_form.last_name.errors %}
+                                <div class="text-danger small">{{ user_form.last_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ user_form.email.id_for_label }}" class="form-label">
+                                    <i class="fas fa-envelope me-2"></i>Email
+                                </label>
+                                {{ user_form.email }}
+                                {% if user_form.email.errors %}
+                                <div class="text-danger small">{{ user_form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Information -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-id-card me-2"></i>Profile Information
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="{{ profile_form.bio.id_for_label }}" class="form-label">
+                                    <i class="fas fa-align-left me-2"></i>Bio
+                                </label>
+                                {{ profile_form.bio }}
+                                {% if profile_form.bio.errors %}
+                                <div class="text-danger small">{{ profile_form.bio.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ profile_form.avatar.id_for_label }}" class="form-label">
+                                    <i class="fas fa-image me-2"></i>Avatar URL
+                                </label>
+                                {{ profile_form.avatar }}
+                                {% if profile_form.avatar.errors %}
+                                <div class="text-danger small">{{ profile_form.avatar.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Enter a URL to your profile picture</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Favorite Categories -->
+                    <div class="mb-3">
+                        <label for="{{ profile_form.favorite_categories.id_for_label }}" class="form-label">
+                            <i class="fas fa-heart me-2"></i>Favorite Categories
+                        </label>
+                        {{ profile_form.favorite_categories }}
+                        {% if profile_form.favorite_categories.errors %}
+                        <div class="text-danger small">{{ profile_form.favorite_categories.errors.0 }}</div>
+                        {% endif %}
+                        <div class="form-text">Select categories you're interested in</div>
+                    </div>
+                    
+                    <!-- Email Notifications -->
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ profile_form.email_notifications }}
+                            <label class="form-check-label" for="{{ profile_form.email_notifications.id_for_label }}">
+                                <i class="fas fa-bell me-2"></i>Email Notifications
+                            </label>
+                            {% if profile_form.email_notifications.errors %}
+                            <div class="text-danger small">{{ profile_form.email_notifications.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-text">Receive email notifications for new articles and updates</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'core:profile' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

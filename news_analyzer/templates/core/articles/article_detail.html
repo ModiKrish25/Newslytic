@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.headline }} - Newslytic{% endblock %}
+
+{% block content %}
+<!-- Article Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:article_list' %}">Articles</a></li>
+                <li class="breadcrumb-item active">{{ article.headline|truncatechars:50 }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Article Content -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <!-- Article Meta -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <span class="badge bg-primary">{{ article.get_source_display }}</span>
+                        {% if article.category %}
+                        <span class="badge ms-2" style="background-color: {{ article.category.color }};">
+                            <i class="{{ article.category.icon|default:'fas fa-tag' }} me-1"></i>
+                            {{ article.category.name }}
+                        </span>
+                        {% endif %}
+                        {% if article.sentiment %}
+                        <span class="badge ms-2 {% if article.sentiment == 'POSITIVE' %}bg-success{% elif article.sentiment == 'NEGATIVE' %}bg-danger{% else %}bg-secondary{% endif %}">
+                            {{ article.sentiment }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="text-muted small">
+                        <i class="fas fa-calendar me-1"></i>{{ article.publication_date|date:"F d, Y" }}
+                    </div>
+                </div>
+                
+                <!-- Article Headline -->
+                <h1 class="h2 mb-3">{{ article.headline }}</h1>
+                
+                <!-- Article Stats -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>{{ article.views }} views
+                        </button>
+                        <button class="btn btn-outline-success btn-sm like-btn" data-article-id="{{ article.pk }}">
+                            <i class="fas fa-thumbs-up me-1"></i>
+                            <span class="like-count">{{ article.like_count }}</span> likes
+                        </button>
+                        <button class="btn btn-outline-warning btn-sm bookmark-btn" data-article-id="{{ article.pk }}">
+                            <i class="fas fa-bookmark me-1"></i>
+                            <span class="bookmark-count">{{ article.bookmark_count }}</span> bookmarks
+                        </button>
+                    </div>
+                    {% if user.is_authenticated and article.created_by == user %}
+                    <div class="btn-group">
+                        <a href="{% url 'core:article_update' article.pk %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-edit me-1"></i>Edit
+                        </a>
+                        <a href="{% url 'core:article_delete' article.pk %}" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Article Content -->
+                <div class="article-content mb-4">
+                    <p class="lead">{{ article.content }}</p>
+                </div>
+                
+                <!-- Article Summary -->
+                {% if article.summary %}
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>AI Summary
+                        </h5>
+                        <p class="card-text">{{ article.summary }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Article URL -->
+                {% if article.url %}
+                <div class="mb-4">
+                    <a href="{{ article.url }}" target="_blank" class="btn btn-outline-primary">
+                        <i class="fas fa-external-link-alt me-2"></i>Read Original Article
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Comments Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>Comments ({{ comments.count }})
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ comment_form.content }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i>Add Comment
+                    </button>
+                </form>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please <a href="{% url 'core:login' %}">login</a> to add comments.
+                </div>
+                {% endif %}
+                
+                <!-- Comments List -->
+                {% if comments %}
+                <div class="comments-list">
+                    {% for comment in comments %}
+                    <div class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1">{{ comment.user.username }}</h6>
+                                <small class="text-muted">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-0">{{ comment.content }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No comments yet. Be the first to comment!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Related Articles -->
+        {% if related_articles %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-link me-2"></i>Related Articles
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for related in related_articles %}
+                <div class="mb-3">
+                    <h6>
+                        <a href="{% url 'core:article_detail' related.pk %}" class="text-decoration-none">
+                            {{ related.headline|truncatechars:60 }}
+                        </a>
+                    </h6>
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>{{ related.publication_date|date:"M d, Y" }}
+                    </small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Article Info -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Article Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <strong>Source:</strong> {{ article.get_source_display }}
+                    </li>
+                    {% if article.category %}
+                    <li class="mb-2">
+                        <strong>Category:</strong> {{ article.category.name }}
+                    </li>
+                    {% endif %}
+                    {% if article.sentiment %}
+                    <li class="mb-2">
+                        <strong>Sentiment:</strong> 
+                        <span class="badge {% if article.sentiment == 'POSITIVE' %}bg-success{% elif article.sentiment == 'NEGATIVE' %}bg-danger{% else %}bg-secondary{% endif %}">
+                            {{ article.sentiment }}
+                        </span>
+                    </li>
+                    {% endif %}
+
+                    <li class="mb-2">
+                        <strong>Views:</strong> {{ article.views }}
+                    </li>
+                    <li class="mb-2">
+                        <strong>Likes:</strong> {{ article.like_count }}
+                    </li>
+                    <li class="mb-2">
+                        <strong>Bookmarks:</strong> {{ article.bookmark_count }}
+                    </li>
+                    {% if article.created_by %}
+                    <li class="mb-2">
+                        <strong>Created by:</strong> {{ article.created_by.username }}
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Like functionality
+    $('.like-btn').click(function() {
+        var articleId = $(this).data('article-id');
+        var btn = $(this);
+        var countSpan = btn.find('.like-count');
+        
+        $.ajax({
+            url: '/articles/' + articleId + '/like/',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(data) {
+                countSpan.text(data.like_count);
+                if (data.liked) {
+                    btn.removeClass('btn-outline-success').addClass('btn-success');
+                } else {
+                    btn.removeClass('btn-success').addClass('btn-outline-success');
+                }
+            }
+        });
+    });
+    
+    // Bookmark functionality
+    $('.bookmark-btn').click(function() {
+        var articleId = $(this).data('article-id');
+        var btn = $(this);
+        var countSpan = btn.find('.bookmark-count');
+        
+        $.ajax({
+            url: '/articles/' + articleId + '/bookmark/',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(data) {
+                countSpan.text(data.bookmark_count);
+                if (data.bookmarked) {
+                    btn.removeClass('btn-outline-warning').addClass('btn-warning');
+                } else {
+                    btn.removeClass('btn-warning').addClass('btn-outline-warning');
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %} 

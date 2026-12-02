@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Newslytic{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h2 mb-1">
+                    <i class="fas fa-chart-line text-primary me-2"></i>Dashboard
+                </h1>
+                <p class="text-muted mb-0">Welcome back, {{ user.username }}! Here's your news analytics overview.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'core:article_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Create Article
+                </a>
+                <a href="{% url 'core:article_list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-newspaper me-2"></i>Browse Articles
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ total_articles }}</h4>
+                        <p class="mb-0">Total Articles</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-newspaper fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ total_categories }}</h4>
+                        <p class="mb-0">Categories</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tags fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ user_articles_count }}</h4>
+                        <p class="mb-0">Your Articles</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-edit fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="mb-0">{{ user_bookmarks_count }}</h4>
+                        <p class="mb-0">Bookmarks</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-bookmark fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Charts -->
+{% if chart_category_distribution or chart_sentiment_distribution or chart_source_distribution %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="h4 mb-3">
+            <i class="fas fa-chart-pie text-primary me-2"></i>Analytics Overview
+        </h3>
+    </div>
+    
+    {% if chart_category_distribution %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Category Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                {{ chart_category_distribution|safe }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if chart_sentiment_distribution %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Sentiment Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                {{ chart_sentiment_distribution|safe }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if chart_source_distribution %}
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Articles by Source
+                </h5>
+            </div>
+            <div class="card-body">
+                {{ chart_source_distribution|safe }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            No analytics data available yet. Articles with sentiment analysis will appear here.
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Activity -->
+<div class="row">
+    <!-- Recent User Articles -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-edit me-2"></i>Your Recent Articles
+                </h5>
+                <a href="{% url 'core:profile' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_user_articles %}
+                <div class="list-group list-group-flush">
+                    {% for article in recent_user_articles %}
+                    <div class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">
+                                <a href="{% url 'core:article_detail' article.pk %}" class="text-decoration-none">
+                                    {{ article.headline|truncatechars:50 }}
+                                </a>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>{{ article.publication_date|date:"M d, Y" }}
+                                {% if article.sentiment %}
+                                <span class="badge ms-2 {% if article.sentiment == 'POSITIVE' %}bg-success{% elif article.sentiment == 'NEGATIVE' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {{ article.sentiment }}
+                                </span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'core:article_update' article.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">
+                    <i class="fas fa-info-circle me-2"></i>No articles created yet.
+                    <a href="{% url 'core:article_create' %}" class="text-decoration-none">Create your first article</a>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Bookmarks -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-bookmark me-2"></i>Recent Bookmarks
+                </h5>
+                <a href="{% url 'core:profile' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_bookmarks %}
+                <div class="list-group list-group-flush">
+                    {% for article in recent_bookmarks %}
+                    <div class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">
+                                <a href="{% url 'core:article_detail' article.pk %}" class="text-decoration-none">
+                                    {{ article.headline|truncatechars:50 }}
+                                </a>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>{{ article.publication_date|date:"M d, Y" }}
+                                <span class="badge ms-2 bg-primary">{{ article.get_source_display }}</span>
+                            </small>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-danger btn-sm bookmark-btn" data-article-id="{{ article.pk }}">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">
+                    <i class="fas fa-info-circle me-2"></i>No bookmarks yet.
+                    <a href="{% url 'core:article_list' %}" class="text-decoration-none">Browse articles</a> to bookmark your favorites.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'core:article_create' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Create Article
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'core:article_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-newspaper me-2"></i>Browse Articles
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'core:category_list' %}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-tags me-2"></i>Categories
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'core:profile' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-user me-2"></i>Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Bookmark functionality
+$(document).ready(function() {
+    $('.bookmark-btn').click(function() {
+        var articleId = $(this).data('article-id');
+        var btn = $(this);
+        
+        $.ajax({
+            url: '/articles/' + articleId + '/bookmark/',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(data) {
+                if (data.bookmarked) {
+                    btn.removeClass('btn-outline-danger').addClass('btn-danger');
+                } else {
+                    btn.removeClass('btn-danger').addClass('btn-outline-danger');
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}Edit Article{% else %}Create Article{% endif %} - Newslytic
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>
+                    {% if form.instance.pk %}Edit Article{% else %}Create New Article{% endif %}
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <!-- Basic Information -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Basic Information
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.headline.id_for_label }}" class="form-label">
+                                    <i class="fas fa-heading me-2"></i>Headline *
+                                </label>
+                                {{ form.headline }}
+                                {% if form.headline.errors %}
+                                <div class="text-danger small">{{ form.headline.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.source.id_for_label }}" class="form-label">
+                                    <i class="fas fa-newspaper me-2"></i>Source *
+                                </label>
+                                {{ form.source }}
+                                {% if form.source.errors %}
+                                <div class="text-danger small">{{ form.source.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.url.id_for_label }}" class="form-label">
+                                    <i class="fas fa-link me-2"></i>URL *
+                                </label>
+                                {{ form.url }}
+                                {% if form.url.errors %}
+                                <div class="text-danger small">{{ form.url.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.publication_date.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar me-2"></i>Publication Date
+                                </label>
+                                {{ form.publication_date }}
+                                {% if form.publication_date.errors %}
+                                <div class="text-danger small">{{ form.publication_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- AI Analysis -->
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-robot me-2"></i>AI Analysis
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <i class="fas fa-tags me-2"></i>Category
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                <div class="text-danger small">{{ form.category.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.sentiment.id_for_label }}" class="form-label">
+                                    <i class="fas fa-smile me-2"></i>Sentiment
+                                </label>
+                                {{ form.sentiment }}
+                                {% if form.sentiment.errors %}
+                                <div class="text-danger small">{{ form.sentiment.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+
+                        </div>
+                    </div>
+                    
+                    <!-- Content -->
+                    <div class="mb-3">
+                        <label for="{{ form.content.id_for_label }}" class="form-label">
+                            <i class="fas fa-file-text me-2"></i>Content *
+                        </label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                        <div class="text-danger small">{{ form.content.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Summary -->
+                    <div class="mb-3">
+                        <label for="{{ form.summary.id_for_label }}" class="form-label">
+                            <i class="fas fa-compress-alt me-2"></i>AI Summary
+                        </label>
+                        {{ form.summary }}
+                        {% if form.summary.errors %}
+                        <div class="text-danger small">{{ form.summary.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Settings -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.is_public }}
+                                    <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                        <i class="fas fa-globe me-2"></i>Public Article
+                                    </label>
+                                    {% if form.is_public.errors %}
+                                    <div class="text-danger small">{{ form.is_public.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="form-text">Make this article visible to all users</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.is_featured }}
+                                    <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
+                                        <i class="fas fa-star me-2"></i>Featured Article
+                                    </label>
+                                    {% if form.is_featured.errors %}
+                                    <div class="text-danger small">{{ form.is_featured.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="form-text">Display prominently on the homepage</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'core:article_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            {% if form.instance.pk %}Update Article{% else %}Create Article{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

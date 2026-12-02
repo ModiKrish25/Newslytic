@@ -1,0 +1,30 @@
+# requirements.txt
+
+# Django Core
+django
+gunicorn         # WSGI server for production
+
+# Database
+# psycopg2-binary  # PostgreSQL adapter (removed for SQLite)
+
+# Background Tasks & Scheduling
+celery
+redis
+django-celery-beat # Celery scheduler that uses the Django DB
+
+# Web Scraping & Data Parsing
+requests
+beautifulsoup4
+python-dateutil
+
+# Data Analysis & Visualization
+pandas
+plotly
+
+# AI / Machine Learning / NLP
+transformers
+torch            # Required backend for transformers
+scikit-learn     # For traditional ML models and utilities like TF-IDF
+
+# Environment Variable Management
+python-dotenv
